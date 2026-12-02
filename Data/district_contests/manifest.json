@@ -985,7 +985,7 @@
       "year": 2026,
       "contest_type": "us_senate",
       "file": "state_house_us_senate_2026.json",
-      "districts": 98,
+      "districts": 99,
       "dem_total": 887622,
       "rep_total": 1138901,
       "major_party_contested": true

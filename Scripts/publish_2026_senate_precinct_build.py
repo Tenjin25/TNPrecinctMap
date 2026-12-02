@@ -4,12 +4,13 @@
 import hashlib
 import csv
 import json
+import os
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "Data"
-BUILD = ROOT / ".tmp_2026_senate_build"
+BUILD = Path(os.environ.get("TNPRECINCTMAP_SENATE_BUILD_DIR", ROOT / ".tmp_2026_senate_build"))
 SOURCE_URL = "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx"
 
 
@@ -57,6 +58,10 @@ def main():
             filename = f"{scope}_us_senate_2026.json"
             payload = read(src / filename)
             payload["meta"]["source_url"] = SOURCE_URL
+            if subdir == "district_contests" and scope == "state_senate":
+                payload["meta"]["shelby_rdh_crosswalk"] = "Data/crosswalks/tn_2026_shelby_senate_rdh_districts.csv"
+            if subdir == "district_contests" and scope == "state_house":
+                payload["meta"]["urban_precinct_method"] = "2024 Tennessee House precinct ballot districts transferred to matching 2026 Senate precincts in 13 urban counties"
             write(dst / filename, payload)
         merge_manifest(src, dst, ("scope", "contest_type", "year"))
 
@@ -75,6 +80,16 @@ def main():
         "fallback_vtd_votes": fallback_votes,
         "district_2022_line_coverage": {scope: read(DATA / "district_contests" / f"{scope}_us_senate_2026.json")["meta"] for scope in ("congressional", "state_house", "state_senate")},
         "district_2026_line_coverage": read(DATA / "district_contests_2026" / "congressional_us_senate_2026.json")["meta"],
+        "shelby_state_senate_crosswalk": {
+            "path": "Data/crosswalks/tn_2026_shelby_senate_rdh_districts.csv",
+            "method": "2024 RDH 2020-block precinct-to-district assignment transferred to unchanged 2026 Shelby precincts",
+            "matched_precincts": 142,
+            "sd31_2026": read(DATA / "district_contests" / "state_senate_us_senate_2026.json")["general"]["results"]["31"],
+        },
+        "urban_state_house_precincts": {
+            "method": "2024 Tennessee House district ballot weights transferred by matching county, precinct sequence, and precinct name; geographic fallback for changed precincts",
+            "counties": ["Blount", "Davidson", "Hamilton", "Knox", "Maury", "Montgomery", "Rutherford", "Shelby", "Sullivan", "Sumner", "Washington", "Williamson", "Wilson"],
+        },
     }
     write(DATA / "reports" / "tn_2026_senate_precinct_import.json", report)
     print(json.dumps({"rows": len(contest["rows"]), "totals": report["source_totals"]}, indent=2))

@@ -2524,6 +2524,32 @@ def build() -> dict:
     district_weights, county_district_weights = build_district_weight_maps()
     state_house_2024_prctseq_weights = {}
     state_senate_2024_prctseq_weights = {}
+    shelby_2026_vtd_by_seq = {}
+    shelby_2026_senate_district_by_vtd = {}
+    shelby_rdh_path = DATA_DIR / "crosswalks" / "tn_2026_shelby_senate_rdh_districts.csv"
+    if (DATA_DIR / "20261103__tn__general__senate__precinct.csv").exists() and not shelby_rdh_path.exists():
+        raise FileNotFoundError(f"Missing required 2026 Shelby Senate district crosswalk: {shelby_rdh_path}")
+    if shelby_rdh_path.exists():
+        with shelby_rdh_path.open("r", encoding="utf-8-sig", newline="") as f:
+            for item in csv.DictReader(f):
+                if item["county_norm"] != "SHELBY":
+                    continue
+                seq = norm_space(item["prctseq"]).zfill(6)
+                vtd = norm_space(item["vtd20"]).zfill(6)
+                district = normalize_district_code(item["state_senate_district"])
+                if seq in shelby_2026_vtd_by_seq or vtd in shelby_2026_senate_district_by_vtd:
+                    raise ValueError(f"Duplicate 2026 Shelby precinct assignment: {seq}, {vtd}")
+                shelby_2026_vtd_by_seq[seq] = vtd
+                shelby_2026_senate_district_by_vtd[vtd] = district
+        if len(shelby_2026_vtd_by_seq) != 142:
+            raise ValueError("Expected 142 unique 2026 Shelby precinct assignments")
+    urban_2026_counties = {"SHELBY", "DAVIDSON", "KNOX", "HAMILTON", "RUTHERFORD", "WILLIAMSON", "MONTGOMERY", "SUMNER", "WILSON", "BLOUNT", "WASHINGTON", "MAURY", "SULLIVAN"}
+    precinct_2024_name_by_seq = {}
+    with (DATA_DIR / "20241105__tn__general__precinct.csv").open(encoding="utf-8-sig", newline="") as f:
+        for item in csv.DictReader(f):
+            county = norm_county(item["COUNTY"])
+            if county in urban_2026_counties and item["PRCTSEQ"].isdigit():
+                precinct_2024_name_by_seq[(county, item["PRCTSEQ"].zfill(6))] = norm_precinct_name(item["PRECINCT"])
     house_to_senate_weights = {}
     state_senate_2024_prctseq_weights_derived = {}
     if gpd is not None:
@@ -2602,6 +2628,7 @@ def build() -> dict:
     statewide_precinct_rows: List[Tuple[str, int, str, str, str, Totals]] = []
     # tuple: contest, year, county_norm, countyfp, code, Totals ref
     statewide_2024_prctseq: Dict[Tuple[str, str, str], Totals] = defaultdict(Totals)
+    urban_2026_precinct_votes: Dict[Tuple[str, str, str], Totals] = defaultdict(Totals)
     # tuple: contest_type, countyfp, prctseq6
     direct_precinct_scope_votes: Dict[Tuple[str, int, str, str], Dict[str, float]] = defaultdict(
         lambda: defaultdict(float)
@@ -2648,14 +2675,27 @@ def build() -> dict:
         # County+precinct contest slices for statewide races.
         if contest_type in COUNTY_PLUS_PRECINCT_CONTESTS:
             precinct_norm = norm_precinct_name(row["precinct"])
-            weighted_allocs = weighted_to2020.get((year, county_norm, precinct_norm), [])
+            # Shelby's 2026 Senate precinct names and PRCTSEQ values are unchanged
+            # from 2024. Reuse the exact 2024 precinct-to-VTD20 crosswalk: the
+            # generic 2026 name resolver otherwise collapses 142 precincts onto
+            # a small set of VTDs and distorts SD31/32/33.
+            is_2026_shelby_senate = (
+                year == 2026 and contest_type == "us_senate" and county_norm == "SHELBY"
+            )
+            if is_2026_shelby_senate:
+                shelby_vtd = shelby_2026_vtd_by_seq.get(norm_space(row["prctseq"]).zfill(6))
+                if not shelby_vtd:
+                    raise ValueError(f"Missing 2026 Shelby precinct assignment: {row['precinct']}")
+                weighted_allocs = [(shelby_vtd, 1.0)]
+            else:
+                weighted_allocs = weighted_to2020.get((year, county_norm, precinct_norm), [])
             direct_code = ""
             # VTD20-era election precincts must get the first chance to join the
             # target Census VTD20 vintage directly.  Sending a directly matchable
             # precinct through an older-vintage crosswalk can smear votes across
             # district boundaries in split counties.  Historical weighted
             # crosswalks are therefore fallback-only for 2020-and-later sources.
-            if year >= 2020:
+            if year >= 2020 and not (is_2026_shelby_senate and weighted_allocs):
                 resolved = resolve_precinct_code(
                     year=year,
                     county_norm=county_norm,
@@ -2724,6 +2764,13 @@ def build() -> dict:
                     statewide_2024_prctseq[(contest_type, county_fp, seq_raw.zfill(6))].add(
                         party, candidate, votes
                     )
+            if year == 2026 and contest_type == "us_senate" and county_norm in urban_2026_counties:
+                seq_raw = norm_space(row["prctseq"])
+                if not seq_raw.isdigit():
+                    raise ValueError(f"Missing 2026 urban precinct sequence: {county_norm} {row['precinct']}")
+                urban_2026_precinct_votes[(county_norm, seq_raw.zfill(6), precinct_norm)].add(
+                    party, candidate, votes
+                )
 
         # Direct district office contest slices.
         scope = DISTRICT_SCOPE_BY_OFFICE_CONTEST.get(contest_type)
@@ -2874,6 +2921,8 @@ def build() -> dict:
             for scope in STATEWIDE_DISTRICT_SCOPES:
                 if scope in {"state_house", "state_senate"} and int(year) == 2024:
                     continue
+                if scope == "state_house" and contest_type == "us_senate" and int(year) == 2026 and county_norm in urban_2026_counties:
+                    continue
                 stat_key = (scope, contest_type, year)
                 stat = statewide_alloc_stats[stat_key]
                 stat["rows"] += 1
@@ -2881,6 +2930,11 @@ def build() -> dict:
                 wmap = district_weights.get(scope, {})
                 allocs = wmap.get((county_fp, code_numeric), []) if code_numeric else []
                 source = "overlay_direct" if allocs else ""
+                if scope == "state_senate" and contest_type == "us_senate" and year == 2026 and county_norm == "SHELBY":
+                    district = shelby_2026_senate_district_by_vtd.get(code_numeric, "")
+                    if district:
+                        allocs = [(district, 1.0)]
+                        source = "rdh_precinct_direct"
                 is_non_geo_bucket = code_raw.startswith("NG-")
                 is_unmapped_label_bucket = code_raw.startswith("UNM-")
                 is_unmapped_non_geo = is_unmapped_label_bucket and is_unmapped_non_geo_bucket(code_raw)
@@ -2962,7 +3016,7 @@ def build() -> dict:
                     allocs=allocs,
                 )
 
-                if source in {"overlay_direct", "hint_direct"}:
+                if source in {"overlay_direct", "hint_direct", "rdh_precinct_direct"}:
                     stat["direct_rows"] += 1
                     stat["votes_direct"] += votes_total
                 elif source == "overlay_overlap":
@@ -2982,10 +3036,56 @@ def build() -> dict:
                     node.add("REP", rep_cand, rep_votes * w)
                     node.add("OTHER", "", other_votes * w)
 
-                    if source in {"overlay_direct", "overlay_overlap"} and not (
+                    if source in {"overlay_direct", "overlay_overlap", "rdh_precinct_direct"} and not (
                         is_non_geo_bucket or is_unmapped_non_geo
                     ):
                         county_scope_geo_vote_accum[(scope, county_fp)][str(district)] += votes_total * float(w)
+
+    # Preserve urban 2026 precinct identities when assigning legislative districts.
+    # Several 2020 VTDs combine or split election precincts across House lines.
+    for (county_norm, seq_code, precinct_norm), totals in urban_2026_precinct_votes.items():
+        county_fp = county_norm_to_fp[county_norm]
+        same_2024_precinct = precinct_2024_name_by_seq.get((county_norm, seq_code)) == precinct_norm
+        for scope, direct_weights in (("state_house", state_house_2024_prctseq_weights),):
+            stat = statewide_alloc_stats[(scope, "us_senate", 2026)]
+            stat["rows"] += 1
+            votes_total = totals.dem + totals.rep + totals.other
+            stat["votes_total"] += votes_total
+            allocs = direct_weights.get((county_fp, seq_code), []) if same_2024_precinct else []
+            source = "prctseq_direct" if allocs else ""
+            if not allocs:
+                vtds = weighted_to2020.get((2024, county_norm, precinct_norm), [])
+                if not vtds:
+                    vtds = weighted_to2020.get((2026, county_norm, precinct_norm), [])
+                by_district = defaultdict(float)
+                for vtd, precinct_weight in vtds:
+                    for district, district_weight in district_weights.get(scope, {}).get((county_fp, vtd), []):
+                        by_district[district] += precinct_weight * district_weight
+                weight_sum = sum(by_district.values())
+                if weight_sum > 0:
+                    allocs = [(district, weight / weight_sum) for district, weight in by_district.items()]
+                    source = "overlay_overlap"
+            if not allocs:
+                allocs = county_district_weights.get(scope, {}).get(county_fp, [])
+                source = "county_fallback"
+            if not allocs:
+                raise ValueError(f"No urban 2026 {scope} assignment: {county_norm} {precinct_norm}")
+            if source == "prctseq_direct":
+                stat["direct_rows"] += 1
+                stat["votes_direct"] += votes_total
+            elif source == "overlay_overlap":
+                stat["overlap_rows"] += 1
+                stat["votes_overlap"] += votes_total
+            else:
+                stat["county_fallback_rows"] += 1
+                stat["votes_fallback"] += votes_total
+            dem_cand = totals.dem_cands.most_common(1)[0][0] if totals.dem_cands else ""
+            rep_cand = totals.rep_cands.most_common(1)[0][0] if totals.rep_cands else ""
+            for district, weight in allocs:
+                node = statewide_district[(scope, "us_senate", 2026, district)]
+                node.add("DEM", dem_cand, totals.dem * weight)
+                node.add("REP", rep_cand, totals.rep * weight)
+                node.add("OTHER", "", totals.other * weight)
 
     # For 2024 statewide contests, allocate to legislative districts directly by PRCTSEQ
     # using 2024 legislative district rows to avoid PRCTSEQ->VTD remap distortion.
@@ -3168,7 +3268,13 @@ def build() -> dict:
             "contest_type": contest_type,
             "year": year,
             "meta": {
-                "source": "tn_precinct_csv_district_aggregation",
+                "source": (
+                    "tn_precinct_csv_district_aggregation_with_shelby_rdh_precinct_crosswalk"
+                    if scope == "state_senate" and contest_type == "us_senate" and year == 2026
+                    else "tn_precinct_csv_district_aggregation_with_2024_urban_house_precincts"
+                    if scope == "state_house" and contest_type == "us_senate" and year == 2026
+                    else "tn_precinct_csv_district_aggregation"
+                ),
                 "match_coverage_pct": round(coverage_pct, 4),
                 "direct_precinct_row_pct": round(direct_row_pct, 4),
                 "overlap_precinct_row_pct": round(overlap_row_pct, 4),

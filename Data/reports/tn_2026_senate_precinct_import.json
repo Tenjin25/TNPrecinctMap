@@ -14,43 +14,44 @@
   "district_2022_line_coverage": {
     "congressional": {
       "source": "tn_precinct_csv_district_aggregation",
-      "match_coverage_pct": 100.0,
-      "direct_precinct_row_pct": 99.628,
-      "overlap_precinct_row_pct": 0.0,
+      "match_coverage_pct": 99.0978,
+      "direct_precinct_row_pct": 95.9561,
+      "overlap_precinct_row_pct": 2.0797,
       "non_geo_row_pct": 0.0,
-      "county_fallback_row_pct": 0.372,
-      "dropped_row_pct": 0.0,
-      "direct_precinct_vote_pct": 99.7826,
-      "overlap_precinct_vote_pct": 0.0,
+      "county_fallback_row_pct": 1.502,
+      "dropped_row_pct": 0.4622,
+      "direct_precinct_vote_pct": 94.942,
+      "overlap_precinct_vote_pct": 2.7704,
       "non_geo_vote_pct": 0.0,
-      "county_fallback_vote_pct": 0.2174,
-      "dropped_vote_pct": 0.0,
+      "county_fallback_vote_pct": 1.3854,
+      "dropped_vote_pct": 0.9022,
       "districts": 9,
       "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx"
     },
     "state_house": {
-      "source": "tn_precinct_csv_district_aggregation",
+      "source": "tn_precinct_csv_district_aggregation_with_2024_urban_house_precincts",
       "match_coverage_pct": 100.0,
-      "direct_precinct_row_pct": 99.628,
+      "direct_precinct_row_pct": 94.4475,
       "overlap_precinct_row_pct": 0.0,
       "non_geo_row_pct": 0.0,
-      "county_fallback_row_pct": 0.372,
+      "county_fallback_row_pct": 5.5525,
       "dropped_row_pct": 0.0,
-      "direct_precinct_vote_pct": 99.7826,
+      "direct_precinct_vote_pct": 91.994,
       "overlap_precinct_vote_pct": 0.0,
       "non_geo_vote_pct": 0.0,
-      "county_fallback_vote_pct": 0.2174,
+      "county_fallback_vote_pct": 8.006,
       "dropped_vote_pct": 0.0,
-      "districts": 98,
-      "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx"
+      "districts": 99,
+      "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx",
+      "urban_precinct_method": "2024 Tennessee House precinct ballot districts transferred to matching 2026 Senate precincts in 13 urban counties"
     },
     "state_senate": {
-      "source": "tn_precinct_csv_district_aggregation",
+      "source": "tn_precinct_csv_district_aggregation_with_shelby_rdh_precinct_crosswalk",
       "match_coverage_pct": 100.0,
-      "direct_precinct_row_pct": 99.628,
+      "direct_precinct_row_pct": 99.6534,
       "overlap_precinct_row_pct": 0.0,
       "non_geo_row_pct": 0.0,
-      "county_fallback_row_pct": 0.372,
+      "county_fallback_row_pct": 0.3466,
       "dropped_row_pct": 0.0,
       "direct_precinct_vote_pct": 99.7826,
       "overlap_precinct_vote_pct": 0.0,
@@ -58,28 +59,29 @@
       "county_fallback_vote_pct": 0.2174,
       "dropped_vote_pct": 0.0,
       "districts": 33,
-      "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx"
+      "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx",
+      "shelby_rdh_crosswalk": "Data/crosswalks/tn_2026_shelby_senate_rdh_districts.csv"
     }
   },
   "district_2026_line_coverage": {
     "source": "tn_precinct_csv_district_aggregation_2026_lines_with_2022_line_transfer_for_districts_1_2",
     "match_coverage_pct": 99.7826,
-    "direct_precinct_row_pct": 99.628,
-    "overlap_precinct_row_pct": 0.0,
+    "direct_precinct_row_pct": 95.9561,
+    "overlap_precinct_row_pct": 2.0797,
     "non_geo_row_pct": 0.0,
-    "county_fallback_row_pct": 0.0,
-    "dropped_row_pct": 0.372,
-    "direct_precinct_vote_pct": 99.7826,
-    "overlap_precinct_vote_pct": 0.0,
+    "county_fallback_row_pct": 1.6176,
+    "dropped_row_pct": 0.3466,
+    "direct_precinct_vote_pct": 94.942,
+    "overlap_precinct_vote_pct": 2.7704,
     "non_geo_vote_pct": 0.0,
-    "county_fallback_vote_pct": 0.0,
+    "county_fallback_vote_pct": 2.0702,
     "dropped_vote_pct": 0.2174,
     "districts": 9,
     "statewide_reconciliation": {
       "before": {
-        "dem_votes": 886033,
-        "rep_votes": 1136106,
-        "other_votes": 41385
+        "dem_votes": 888581,
+        "rep_votes": 1137257,
+        "other_votes": 41472
       },
       "targets": {
         "dem_votes": 887622,
@@ -96,14 +98,48 @@
         "2"
       ],
       "anchor_margin_pct_before": {
-        "2": 17.3081,
-        "1": 42.7617
+        "2": 16.7406,
+        "1": 42.2894
       },
       "anchor_margin_pct_after": {
-        "2": 17.3085,
-        "1": 42.7619
+        "2": 16.7409,
+        "1": 42.2897
       }
     },
     "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx"
+  },
+  "shelby_state_senate_crosswalk": {
+    "path": "Data/crosswalks/tn_2026_shelby_senate_rdh_districts.csv",
+    "method": "2024 RDH 2020-block precinct-to-district assignment transferred to unchanged 2026 Shelby precincts",
+    "matched_precincts": 142,
+    "sd31_2026": {
+      "dem_votes": 34236,
+      "rep_votes": 41277,
+      "other_votes": 1274,
+      "total_votes": 76787,
+      "dem_candidate": "Marquita Bradshaw",
+      "rep_candidate": "Bill Hagerty",
+      "margin": 7041,
+      "margin_pct": 9.1695,
+      "winner": "REP"
+    }
+  },
+  "urban_state_house_precincts": {
+    "method": "2024 Tennessee House district ballot weights transferred by matching county, precinct sequence, and precinct name; geographic fallback for changed precincts",
+    "counties": [
+      "Blount",
+      "Davidson",
+      "Hamilton",
+      "Knox",
+      "Maury",
+      "Montgomery",
+      "Rutherford",
+      "Shelby",
+      "Sullivan",
+      "Sumner",
+      "Washington",
+      "Williamson",
+      "Wilson"
+    ]
   }
 }
