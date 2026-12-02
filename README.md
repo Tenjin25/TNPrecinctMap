@@ -306,6 +306,12 @@ When available, the county delta block includes:
 
 ## 2026 Congressional Notes
 
+### 2026 U.S. Senate precinct returns
+
+- The November 3, 2026 Senate precinct source is the Tennessee Secretary of State's `Results by Precinct Spreadsheet`, saved as `Data/20261103ResultsbyPrecinct.xlsx`. `Scripts/convert_2026_tn_senate_xlsx_to_csv.py` writes candidate-level OpenElections rows to `Data/20261103__tn__general__senate__precinct.csv` and keeps the state's precinct sequence IDs in `Data/crosswalks/tn_2026_senate_precinct_prctseq.csv` for geographic matching.
+- `Data/contests/us_senate_2026.json` now uses official precinct returns. The governor 2026 layer remains the separate unofficial county result until the General Assembly certifies it in January 2027.
+- District slices for 2022 lines are in `Data/district_contests/`; the 2026 congressional lines slice is in `Data/district_contests_2026/`. Import totals and crosswalk coverage are recorded in `Data/reports/tn_2026_senate_precinct_import.json`.
+
 - 2026 congressional statewide slices live in `Data/district_contests_2026/`.
 - Districts `1` and `2` intentionally keep their transferred unaffected legacy U.S. House line data, while other 2026 congressional statewide contests are rebuilt against `Data/tl_2026_47_cd2026.geojson`.
 - The 2026 congressional builder is `Scripts/build_tn_congressional_2026_district_contests.py`.

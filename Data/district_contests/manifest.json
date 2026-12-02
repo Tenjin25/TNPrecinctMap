@@ -969,6 +969,36 @@
       "dem_total": 1027461,
       "rep_total": 1918743,
       "major_party_contested": true
+    },
+    {
+      "scope": "congressional",
+      "year": 2026,
+      "contest_type": "us_senate",
+      "file": "congressional_us_senate_2026.json",
+      "districts": 9,
+      "dem_total": 887622,
+      "rep_total": 1138901,
+      "major_party_contested": true
+    },
+    {
+      "scope": "state_house",
+      "year": 2026,
+      "contest_type": "us_senate",
+      "file": "state_house_us_senate_2026.json",
+      "districts": 98,
+      "dem_total": 887622,
+      "rep_total": 1138901,
+      "major_party_contested": true
+    },
+    {
+      "scope": "state_senate",
+      "year": 2026,
+      "contest_type": "us_senate",
+      "file": "state_senate_us_senate_2026.json",
+      "districts": 33,
+      "dem_total": 887622,
+      "rep_total": 1138901,
+      "major_party_contested": true
     }
   ]
 }

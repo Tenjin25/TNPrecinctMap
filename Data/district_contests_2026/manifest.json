@@ -307,6 +307,20 @@
         1,
         2
       ]
+    },
+    {
+      "scope": "congressional",
+      "year": 2026,
+      "contest_type": "us_senate",
+      "file": "congressional_us_senate_2026.json",
+      "districts": 9,
+      "dem_total": 887622,
+      "rep_total": 1138901,
+      "major_party_contested": true,
+      "legacy_line_transfer": [
+        1,
+        2
+      ]
     }
   ]
 }

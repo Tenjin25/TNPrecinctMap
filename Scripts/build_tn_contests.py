@@ -614,6 +614,17 @@ def maybe_apply_overlap_dominant_assignment(
 
 
 def iter_standard_rows(path: Path, year: int) -> Iterator[dict]:
+    precinct_sequences = {}
+    if year == 2026 and path.name == "20261103__tn__general__senate__precinct.csv":
+        sequence_path = DATA_DIR / "crosswalks" / "tn_2026_senate_precinct_prctseq.csv"
+        with sequence_path.open("r", encoding="utf-8-sig", newline="") as sequence_file:
+            for item in csv.DictReader(sequence_file):
+                key = (norm_county(item["county"]), norm_precinct_name(item["precinct"]))
+                value = norm_space(item["prctseq"])
+                if key in precinct_sequences and precinct_sequences[key] != value:
+                    precinct_sequences[key] = ""
+                elif key not in precinct_sequences:
+                    precinct_sequences[key] = value
     with path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         for r in reader:
@@ -627,7 +638,7 @@ def iter_standard_rows(path: Path, year: int) -> Iterator[dict]:
                 "party": party,
                 "candidate": candidate,
                 "votes": parse_votes(r.get("votes")),
-                "prctseq": "",
+                "prctseq": precinct_sequences.get((norm_county(r.get("county", "")), norm_precinct_name(r.get("precinct", ""))), ""),
             }
 
 
@@ -2490,6 +2501,9 @@ def resolve_precinct_code(
 
 def build() -> dict:
     csv_files = sorted(DATA_DIR.glob("*__tn__*__precinct.csv"))
+    only_year = os.environ.get("TNPRECINCTMAP_ONLY_YEAR")
+    if only_year:
+        csv_files = [path for path in csv_files if int(path.name[:4]) == int(only_year)]
     if not csv_files:
         raise RuntimeError("No TN precinct CSV files found in Data/")
 

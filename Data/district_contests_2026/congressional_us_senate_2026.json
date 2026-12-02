@@ -1,0 +1,153 @@
+{
+  "scope": "congressional",
+  "contest_type": "us_senate",
+  "year": 2026,
+  "meta": {
+    "source": "tn_precinct_csv_district_aggregation_2026_lines_with_2022_line_transfer_for_districts_1_2",
+    "match_coverage_pct": 99.7826,
+    "direct_precinct_row_pct": 99.628,
+    "overlap_precinct_row_pct": 0.0,
+    "non_geo_row_pct": 0.0,
+    "county_fallback_row_pct": 0.0,
+    "dropped_row_pct": 0.372,
+    "direct_precinct_vote_pct": 99.7826,
+    "overlap_precinct_vote_pct": 0.0,
+    "non_geo_vote_pct": 0.0,
+    "county_fallback_vote_pct": 0.0,
+    "dropped_vote_pct": 0.2174,
+    "districts": 9,
+    "statewide_reconciliation": {
+      "before": {
+        "dem_votes": 886033,
+        "rep_votes": 1136106,
+        "other_votes": 41385
+      },
+      "targets": {
+        "dem_votes": 887622,
+        "rep_votes": 1138901,
+        "other_votes": 41499
+      },
+      "after": {
+        "dem_votes": 887622,
+        "rep_votes": 1138901,
+        "other_votes": 41499
+      },
+      "margin_anchor_districts": [
+        "1",
+        "2"
+      ],
+      "anchor_margin_pct_before": {
+        "2": 17.3081,
+        "1": 42.7617
+      },
+      "anchor_margin_pct_after": {
+        "2": 17.3085,
+        "1": 42.7619
+      }
+    },
+    "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyPrecinct.xlsx"
+  },
+  "general": {
+    "results": {
+      "1": {
+        "dem_votes": 58940,
+        "rep_votes": 150828,
+        "other_votes": 5115,
+        "total_votes": 214883,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 91888,
+        "margin_pct": 42.7619,
+        "winner": "REP"
+      },
+      "2": {
+        "dem_votes": 101633,
+        "rep_votes": 145028,
+        "other_votes": 4054,
+        "total_votes": 250715,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 43395,
+        "margin_pct": 17.3085,
+        "winner": "REP"
+      },
+      "3": {
+        "dem_votes": 94862,
+        "rep_votes": 137829,
+        "other_votes": 4766,
+        "total_votes": 237457,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 42967,
+        "margin_pct": 18.0946,
+        "winner": "REP"
+      },
+      "4": {
+        "dem_votes": 94227,
+        "rep_votes": 98609,
+        "other_votes": 4215,
+        "total_votes": 197051,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 4382,
+        "margin_pct": 2.2238,
+        "winner": "REP"
+      },
+      "5": {
+        "dem_votes": 62179,
+        "rep_votes": 116636,
+        "other_votes": 3342,
+        "total_votes": 182157,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 54457,
+        "margin_pct": 29.8956,
+        "winner": "REP"
+      },
+      "6": {
+        "dem_votes": 106629,
+        "rep_votes": 132283,
+        "other_votes": 4537,
+        "total_votes": 243449,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 25654,
+        "margin_pct": 10.5377,
+        "winner": "REP"
+      },
+      "7": {
+        "dem_votes": 125776,
+        "rep_votes": 126014,
+        "other_votes": 4953,
+        "total_votes": 256743,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 238,
+        "margin_pct": 0.0927,
+        "winner": "REP"
+      },
+      "8": {
+        "dem_votes": 176092,
+        "rep_votes": 125804,
+        "other_votes": 6724,
+        "total_votes": 308620,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": -50288,
+        "margin_pct": -16.2945,
+        "winner": "DEM"
+      },
+      "9": {
+        "dem_votes": 67284,
+        "rep_votes": 105870,
+        "other_votes": 3793,
+        "total_votes": 176947,
+        "dem_candidate": "Marquita Bradshaw",
+        "rep_candidate": "Bill Hagerty",
+        "margin": 38586,
+        "margin_pct": 21.8065,
+        "winner": "REP"
+      }
+    }
+  }
+}
